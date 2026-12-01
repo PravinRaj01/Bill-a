@@ -339,3 +339,9 @@
     rgb(255 255 255 / 0.28) 14px 15px, transparent 15px 20px
   );
 }
+
+/* The landing page is for browser visits only. The installed app goes to the sign-in card, and this keeps
+   the server-rendered landing from flashing before components/landing/home-view.tsx takes over. */
+@media (display-mode: standalone) {
+  .landing-root { display: none; }
+}
