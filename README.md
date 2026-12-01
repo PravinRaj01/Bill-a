@@ -32,6 +32,7 @@
 ## Contents
 
 - [Features](#features)
+- [Using it](#using-it)
 - [How it works](#how-it-works)
   - [Architecture](#architecture)
   - [Splitting, and why the money is exact](#splitting-and-why-the-money-is-exact)
@@ -86,6 +87,17 @@
   <img src="docs/images/balances.jpg" alt="Balances: see who owes you and nudge them in a tap" width="360">
 </p>
 
+## Using it
+
+| Where | What you get |
+| --- | --- |
+| **[bill-a.vercel.app](https://bill-a.vercel.app/) in a browser** | The landing page, built from the app's own parts. Type how to split a sample hawker-dinner receipt and the real parser and engine work it out on the real receipt ticket. A pinned phone follows the four steps as you scroll, and the feature tiles run the actual code (exact cents, cash rounding, balances across bills). Nothing is sent to the server. |
+| **Try it now** (`/dashboard`) | The app as a guest, no account. Splits stay on that device. |
+| **Log in or sign up** (`/?login=1`) | Google or email and password. Adds history, groups, pals, balances, shared bills and notifications. |
+| **Installed** | **Install Bill.a** on Android and in Chrome or Edge, *Share › Add to Home Screen* on iPhone and iPad, or scan the QR code on a desktop to open it on your phone. The installed app skips the landing page and opens on sign-in, or straight on your dashboard if you are signed in. |
+
+> A signed-in visitor to `/` is always sent to `/dashboard`. Sign-in errors and invite links (`/?error=`, `/?callbackUrl=`) open on the sign-in card, not the landing page.
+
 ## How it works
 
 ### Architecture
@@ -131,6 +143,7 @@ flowchart LR
 | `lib/db/` | Server | The Drizzle schema and every query, each scoped to the signed-in user. |
 | `scripts/sw.template.js` | Browser | The service worker source. `npm run sw:build` writes `public/sw.js` from it. |
 | `app/api/cron/digest` | Server | Builds the once-a-day summary. Refuses any request without `CRON_SECRET`. |
+| `components/landing/`, `lib/split/demo.ts` | Browser | The landing page. Runs the on-device parser, the engine and the settle-up maths on a sample receipt, with the app's own components. It makes no server calls, so `/` stays a static page. |
 
 ### Splitting, and why the money is exact
 
@@ -254,15 +267,17 @@ Without the VAPID keys nothing is pushed and the inbox still works.
 ### Tests and checks
 
 ```bash
-npm test                         # 865 tests in 63 files, as of this README
+npm test                         # 884 tests in 64 files, as of this README
 npx tsc --noEmit                 # types
-npx eslint .                     # lint
+npx eslint .                     # lint (the copied OCR files still report errors, #121)
 npm run live:check               # real Groq/Gemini calls using keys from .env.local
 npm run live:check -- --bakeoff  # score each model on the accuracy cases
 npm run bench:ocr                # OCR accuracy and speed on bench/receipts/
 ```
 
 The database tests (`lib/db/*.test.ts`, 11 files) write real rows, so they read **`.env.test.local` only**, never `.env.local`, and skip themselves when that file is missing. Create a schema-only Neon branch for it. They include cross-user tests: one user can never read or change another's rows.
+
+`npm test` starts Vitest through [`scripts/vitest.mjs`](scripts/vitest.mjs), which switches to an upper-case drive letter first. On Windows, VS Code opens the folder as `c:\...`, and Vitest would then load itself under two different URLs (`file:///c:/` and `file:///C:/`) and fail every file with "Cannot read properties of undefined (reading 'config')". Use `npm test -- <file>` rather than `npx vitest` to run one file.
 
 ### Debugging
 
@@ -281,18 +296,19 @@ New migrations are additive so they can be applied before the code that needs th
 ```
 Bill-a/
 ├── app/
-│   ├── page.tsx               sign in and sign up
+│   ├── page.tsx               the landing page for browser visitors, or the sign-in card
 │   ├── dashboard/             the app: new, history, balances, people, notifications, account, groups, shared, add
 │   ├── api/auth/              Auth.js route handler
 │   ├── api/cron/digest/       the daily summary (needs CRON_SECRET)
 │   ├── api/telemetry/         allowlisted, privacy-preserving event log
 │   └── dev/                   UI kit and model bake-off (404 in production)
 ├── components/                UI by area (split, receipt, balances, people, notifications, account, ...)
+│   ├── landing/               the landing page: live demo, scroll story, feature tiles, Get the app
 │   └── ui/                    shadcn/ui primitives and the Graphite Glass tokens in use
 ├── hooks/                     the split session, settle-up, phone book and payment hooks
 ├── lib/
 │   ├── ai/                    intent routing, prompts, schemas, validation, provider cascade
-│   ├── split/                 the exact-cent engine, on-device parser, settle-up, participants
+│   ├── split/                 the exact-cent engine, on-device parser, settle-up, participants, landing demo data
 │   ├── ocr/                   preprocessing, tesseract.js adapter, line parsing
 │   ├── retrieval/             "the drinks" / "the rest" reference resolution
 │   ├── actions/               server actions, the only way the client touches the database
@@ -307,7 +323,7 @@ Bill-a/
 │   ├── ui/                    avatars, sharing, the receipt image
 │   └── telemetry/             the allowlisted event schema and client
 ├── drizzle/                   SQL migrations 0000 to 0011
-├── scripts/                   service worker template and build, OCR asset copy, data backfill
+├── scripts/                   service worker template and build, OCR asset copy, data backfill, test launcher
 ├── bench/                     OCR and model benchmarks (see bench/receipts/README.md)
 ├── docs/                      deployment guide and README images
 ├── public/                    icons, manifest, the generated service worker, OCR runtime
