@@ -30,10 +30,10 @@ export function Hero({ demo, onLogin }: { demo: Demo; onLogin: () => void }) {
       <section aria-labelledby="hero-title" className="mt-10 grid gap-12 md:grid-cols-2 lg:mt-14 lg:gap-16">
         <div className="min-w-0 space-y-6">
           <p className={`type-eyebrow text-primary ${RISE}`} style={delay(0)}>Bill splitting for groups</p>
-          <h1 id="hero-title" className={`text-[clamp(2.6rem,7vw,4.75rem)] leading-[1.02] font-black tracking-[-0.035em] ${RISE}`} style={delay(1)}>
-            Split it exactly.
+          <h1 id="hero-title" className={`text-[clamp(2.4rem,6vw,4.25rem)] leading-[1.04] font-black tracking-[-0.035em] ${RISE}`} style={delay(1)}>
+            Split the bill with friends, exactly.
             <br />
-            <span className="text-primary [text-shadow:0_0_40px_rgb(255_107_87/0.35)]">Know who has paid.</span>
+            <span className="text-primary [text-shadow:0_0_40px_rgb(255_107_87/0.35)]">If you have any.</span>
           </h1>
           <p className={`max-w-xl text-[clamp(1rem,2vw,1.15rem)] text-muted-foreground ${RISE}`} style={delay(2)}>
             Scan a receipt or type the amount, split it down to the cent, then keep track of who has paid you back. With DuitNow and WhatsApp built in.
