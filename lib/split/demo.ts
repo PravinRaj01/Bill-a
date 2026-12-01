@@ -1,8 +1,11 @@
+import { apportion } from "@/lib/split/apportion";
+import { applyCashRounding } from "@/lib/split/cashRound";
 import { computeSplit } from "@/lib/split/engine";
 import { parseInstruction } from "@/lib/split/fallback-parser";
+import { aggregateBalances, defaultSettlement, type BillForBalances, type PersonBalance } from "@/lib/split/settle";
 import { parseShareInstruction } from "@/lib/split/shares-parser";
 import { computeShareSplit } from "@/lib/split/shares";
-import type { Receipt, SplitResult } from "@/types/domain";
+import type { Cents, Receipt, SplitResult } from "@/types/domain";
 
 // The landing page's live demo: a sample receipt split by a plain-words instruction, entirely on the
 // device. It is the no-AI path of lib/ai/planSplit.ts (whole-bill shares first, then the on-device rules
@@ -58,4 +61,44 @@ export function runDemoSplit(instruction: string, receipt: Receipt = DEMO_RECEIP
     return { kind: "unsure", result, how: "Not sure about part of that, so what wasn't clear is split equally" };
   }
   return { kind: "split", result, how: "Split by item on your device, tax shared in proportion" };
+}
+
+// ---- the feature tiles ----------------------------------------------------------------------
+
+/** The demo's "today", so dates and due-in-days never depend on when the page is opened. */
+export const DEMO_DATE = "2026-10-20";
+
+/** Bills for the "Exact to the cent" tile: amounts that don't divide evenly. */
+export const EXACT_CASES: { label: string; total: Cents; people: number }[] = [
+  { label: "RM100 ÷ 3", total: 10000, people: 3 },
+  { label: "RM37 ÷ 2", total: 3700, people: 2 },
+  { label: "RM70.64 ÷ 3", total: 7064, people: 3 },
+];
+
+/** An equal split with the leftover cents placed fairly (lib/split/apportion.ts): always adds up. */
+export const exactShares = (total: Cents, people: number): Cents[] => apportion(total, Array(people).fill(1));
+
+/** The equal split of the demo receipt, rounded for cash: everyone but the biggest share rounds, one absorbs. */
+export function cashShares(unit: number) {
+  const exact = exactShares(DEMO_RECEIPT.total, DEMO_PEOPLE.length);
+  return { exact, ...applyCashRounding(exact, unit) };
+}
+
+/** Two bills Alex paid for, so the balance tile shows a real cross-bill total from aggregateBalances(). */
+export function demoBalances(): PersonBalance[] {
+  const bill = (id: string, title: string, createdAt: string, split: { name: string; amount: Cents }[]): BillForBalances => ({
+    id,
+    title,
+    createdAt,
+    currency: DEMO_RECEIPT.currency,
+    split,
+    settlement: { ...defaultSettlement(split, "Alex"), dueDate: "2026-10-23" },
+  });
+  const dinner = runDemoSplit("Riley pays for the drinks, split the rest equally");
+  const dinnerSplit = dinner.kind === "ask" ? [] : dinner.result.splits.map(({ name, amount }) => ({ name, amount }));
+  const movies = exactShares(5400, 2).map((amount, i) => ({ name: ["Alex", "Riley"][i], amount }));
+  return aggregateBalances(
+    [bill("demo-movies", "Movie night", "2026-10-12", movies), bill("demo-dinner", DEMO_TITLE, DEMO_DATE, dinnerSplit)],
+    DEMO_DATE,
+  );
 }

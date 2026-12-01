@@ -7,13 +7,12 @@ import { ReceiptTicket } from "@/components/receipt/ReceiptTicket";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatMoney } from "@/lib/money";
-import { DEMO_PEOPLE, DEMO_PRESETS, DEMO_RECEIPT, DEMO_TITLE, runDemoSplit } from "@/lib/split/demo";
+import { DEMO_DATE, DEMO_PEOPLE, DEMO_PRESETS, DEMO_RECEIPT, DEMO_TITLE, runDemoSplit } from "@/lib/split/demo";
 import { defaultSettlement, markPaid, settleView, unmarkPaid } from "@/lib/split/settle";
 import { cn } from "@/lib/utils";
 import type { Settlement } from "@/types/domain";
 
 const ME = DEMO_PEOPLE[0];
-const DEMO_DATE = "2026-10-20";
 const money = (c: number) => formatMoney(c, DEMO_RECEIPT.currency);
 const subtotal = DEMO_RECEIPT.items.reduce((a, it) => a + it.totalPrice, 0);
 
@@ -23,16 +22,19 @@ export function useLiveDemo() {
   const [draft, setDraft] = useState(DEMO_PRESETS[1]);
   const [instruction, setInstruction] = useState(DEMO_PRESETS[1]);
   const [paid, setPaid] = useState<Settlement["paid"]>({});
+  // Bumped on every run, so the hero's "adds up" chip can pulse when the split changes.
+  const [runs, setRuns] = useState(0);
   const outcome = useMemo(() => runDemoSplit(instruction), [instruction]);
 
   const run = (text: string) => {
     setDraft(text);
     setInstruction(text);
     setPaid({}); // new shares, new transfers
+    setRuns((n) => n + 1);
   };
-  return { draft, setDraft, instruction, outcome, paid, setPaid, run };
+  return { draft, setDraft, instruction, outcome, paid, setPaid, run, runs };
 }
-type Demo = ReturnType<typeof useLiveDemo>;
+export type Demo = ReturnType<typeof useLiveDemo>;
 
 /** The "Try it yourself" card: type a split in plain words, or tap a preset. */
 export function DemoInput({ demo }: { demo: Demo }) {
@@ -120,7 +122,7 @@ export function DemoTicket({ demo }: { demo: Demo }) {
   );
 }
 
-function DemoSettle({ shares, paid, setPaid }: { shares: { name: string; amount: number }[]; paid: Settlement["paid"]; setPaid: (p: Settlement["paid"]) => void }) {
+export function DemoSettle({ shares, paid, setPaid }: { shares: { name: string; amount: number }[]; paid: Settlement["paid"]; setPaid: (p: Settlement["paid"]) => void }) {
   const settlement: Settlement = { ...defaultSettlement(shares, ME), paid };
   const view = settleView(shares, settlement, DEMO_DATE);
   if (!view || !view.ok || view.transfers.length === 0) return null;

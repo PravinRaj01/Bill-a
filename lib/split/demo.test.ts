@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_PRESETS, DEMO_RECEIPT, runDemoSplit } from "./demo";
+import { DEMO_PRESETS, DEMO_RECEIPT, EXACT_CASES, cashShares, demoBalances, exactShares, runDemoSplit } from "./demo";
 import { defaultSettlement, settleView } from "./settle";
 
 const amounts = (text: string) => {
@@ -49,5 +49,30 @@ describe("landing demo", () => {
     if (o.kind === "ask") throw new Error("unexpected");
     const view = settleView(o.result.splits, defaultSettlement(o.result.splits, "Alex"), "2026-10-20");
     expect(view && view.ok && view.transfers.map((t) => `${t.from}->${t.to}:${t.amount}`)).toEqual(["Riley->Alex:2355", "Sam->Alex:2354"]);
+  });
+
+
+  it.each(EXACT_CASES)("exact tile: $label adds up", ({ total, people }) => {
+    const shares = exactShares(total, people);
+    expect(shares.reduce((a, b) => a + b, 0)).toBe(total);
+    expect(Math.max(...shares) - Math.min(...shares)).toBeLessThanOrEqual(1);
+  });
+
+  it("exact tile: RM100 between three is 33.34 / 33.33 / 33.33", () => {
+    expect(exactShares(10000, 3).sort((a, b) => b - a)).toEqual([3334, 3333, 3333]);
+  });
+
+  it.each([1, 5, 100])("rounding tile: unit %i keeps the total", (unit) => {
+    const r = cashShares(unit);
+    expect(r.amounts.reduce((a, b) => a + b, 0)).toBe(DEMO_RECEIPT.total);
+    r.amounts.forEach((a, i) => { if (i !== r.absorber) expect(a % unit).toBe(0); });
+  });
+
+  it("balance tile: Riley owes Alex across both bills", () => {
+    const [riley] = demoBalances();
+    expect(riley.name).toBe("Riley");
+    expect(riley.bills).toHaveLength(2);
+    expect(riley.net).toBe(riley.bills.reduce((a, b) => a + b.amount, 0));
+    expect(riley.net).toBe(2700 + 3174);
   });
 });
