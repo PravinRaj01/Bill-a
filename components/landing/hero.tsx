@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type PointerEvent } from "react";
 import Link from "next/link";
-import { m, useReducedMotion, type Variants } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { ArrowRight, BadgeCheck, Cpu, Lock, Smartphone, WifiOff } from "lucide-react";
 
 import { DemoInput, DemoTicket, type Demo } from "@/components/landing/live-demo";
@@ -9,8 +9,10 @@ import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
 import { DEMO_RECEIPT } from "@/lib/split/demo";
 
-const stagger: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } } };
-const rise: Variants = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } } };
+// The entrance is CSS (tw-animate-css), not motion: it starts as soon as the HTML arrives, so the headline
+// never waits for JavaScript to become visible. Each item gets its own delay for the stagger.
+const RISE = "animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none";
+const delay = (i: number) => ({ animationDelay: `${50 + i * 70}ms`, animationFillMode: "both" as const });
 
 // True statements only (no counts that go stale): each is a property of how the app is built.
 const FACTS = [
@@ -26,17 +28,17 @@ export function Hero({ demo, onLogin }: { demo: Demo; onLogin: () => void }) {
   return (
     <>
       <section aria-labelledby="hero-title" className="mt-10 grid gap-12 md:grid-cols-2 lg:mt-14 lg:gap-16">
-        <m.div variants={stagger} initial="hidden" animate="show" className="min-w-0 space-y-6">
-          <m.p variants={rise} className="type-eyebrow text-primary">Bill splitting for groups</m.p>
-          <m.h1 variants={rise} id="hero-title" className="text-[clamp(2.6rem,7vw,4.75rem)] leading-[1.02] font-black tracking-[-0.035em]">
+        <div className="min-w-0 space-y-6">
+          <p className={`type-eyebrow text-primary ${RISE}`} style={delay(0)}>Bill splitting for groups</p>
+          <h1 id="hero-title" className={`text-[clamp(2.6rem,7vw,4.75rem)] leading-[1.02] font-black tracking-[-0.035em] ${RISE}`} style={delay(1)}>
             Split it exactly.
             <br />
             <span className="text-primary [text-shadow:0_0_40px_rgb(255_107_87/0.35)]">Know who has paid.</span>
-          </m.h1>
-          <m.p variants={rise} className="max-w-xl text-[clamp(1rem,2vw,1.15rem)] text-muted-foreground">
+          </h1>
+          <p className={`max-w-xl text-[clamp(1rem,2vw,1.15rem)] text-muted-foreground ${RISE}`} style={delay(2)}>
             Scan a receipt or type the amount, split it down to the cent, then keep track of who has paid you back. With DuitNow and WhatsApp built in.
-          </m.p>
-          <m.div variants={rise} className="flex flex-col gap-3 sm:flex-row">
+          </p>
+          <div className={`flex flex-col gap-3 sm:flex-row ${RISE}`} style={delay(3)}>
             <Button asChild size="lg" className="w-full sm:w-auto">
               <Link href="/dashboard">
                 Try it now, no sign-up
@@ -46,34 +48,31 @@ export function Hero({ demo, onLogin }: { demo: Demo; onLogin: () => void }) {
             <Button size="lg" variant="outline" onClick={onLogin} className="w-full sm:w-auto">
               Log in or sign up
             </Button>
-          </m.div>
-          <m.p variants={rise} className="text-xs text-muted-foreground">
+          </div>
+          <p className={`text-xs text-muted-foreground ${RISE}`} style={delay(4)}>
             As a guest, your splits stay on this device. Sign up to keep history and share bills.
-          </m.p>
-          <m.div variants={rise}>
+          </p>
+          <div className={RISE} style={delay(5)}>
             <DemoInput demo={demo} />
-          </m.div>
-        </m.div>
+          </div>
+        </div>
 
         <div className="min-w-0 md:sticky md:top-6 md:self-start">
           <TiltedTicket demo={demo} />
         </div>
       </section>
 
-      <m.ul
-        variants={stagger}
-        initial="hidden"
-        animate="show"
+      <ul
         aria-label="What's true about Bill.a"
         className="mt-14 flex flex-wrap justify-center gap-x-8 gap-y-3 border-y border-white/8 py-5 text-sm text-muted-foreground"
       >
-        {FACTS.map(({ icon: Icon, text }) => (
-          <m.li key={text} variants={rise} className="flex items-center gap-2">
+        {FACTS.map(({ icon: Icon, text }, i) => (
+          <li key={text} className={`flex items-center gap-2 ${RISE}`} style={delay(6 + i)}>
             <Icon className="size-4 text-primary" />
             {text}
-          </m.li>
+          </li>
         ))}
-      </m.ul>
+      </ul>
     </>
   );
 }
@@ -105,12 +104,9 @@ function TiltedTicket({ demo }: { demo: Demo }) {
   const ok = demo.outcome.kind === "split";
 
   return (
-    <m.div
-      initial={{ opacity: 0, y: 40 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className="relative"
-      style={{ perspective: 1400 }}
+    <div
+      className="relative animate-in fade-in slide-in-from-bottom-8 duration-700 motion-reduce:animate-none"
+      style={{ perspective: 1400, animationDelay: "250ms", animationFillMode: "both" }}
       onPointerMove={onMove}
       onPointerLeave={() => setTilt({ x: 4, y: -6 })}
     >
@@ -143,6 +139,6 @@ function TiltedTicket({ demo }: { demo: Demo }) {
       <span className="glass-strong absolute -bottom-4 right-8 hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-foreground sm:flex">
         No AI did the maths
       </span>
-    </m.div>
+    </div>
   );
 }
