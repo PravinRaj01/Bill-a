@@ -1,9 +1,11 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Calculator, HandCoins, MessageSquareText, ScanLine, Users, WifiOff } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { GetTheApp } from "@/components/landing/get-the-app";
+import { DemoInput, DemoTicket, useLiveDemo } from "@/components/landing/live-demo";
 
 const REPO_URL = "https://github.com/PravinRaj01/Bill-a";
 
@@ -23,12 +25,6 @@ const STEPS = [
   { title: "Choose how to split", body: "Equal, custom shares, percentages or plain words. Then send everyone their part." },
 ];
 
-const SCREENS = [
-  { src: "/landing/home.webp", w: 600, h: 1298, label: "Home", alt: "Bill.a home screen: a greeting, Scan receipt and Quick split tiles, a Pals row, what you are owed and the latest bill" },
-  { src: "/landing/receipt.webp", w: 600, h: 1298, label: "A saved bill", alt: "A saved bill as a receipt: the total, each person's share, who paid and the settle-up controls" },
-  { src: "/landing/balances.webp", w: 600, h: 723, label: "Balances", alt: "Balances: who owes you across bills, with a Nudge and a Mark all paid button" },
-];
-
 const STACK = ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Neon Postgres", "Drizzle", "tesseract.js"];
 
 // The page a browser visitor sees at / before signing in: what Bill.a is, how to try it, and how to install
@@ -36,6 +32,7 @@ const STACK = ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Neon P
 // installed app (components/landing/home-view.tsx). `.landing-root` is hidden in standalone mode by CSS
 // so the installed app doesn't flash it before hydration.
 export function Landing({ onLogin }: { onLogin: () => void }) {
+  const demo = useLiveDemo();
   return (
     <main className="landing-root mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:pt-10 animate-in fade-in duration-500">
       <nav className="flex items-center justify-between gap-4">
@@ -49,7 +46,7 @@ export function Landing({ onLogin }: { onLogin: () => void }) {
       </nav>
 
       {/* Hero: what it is, the two ways in, and getting the app */}
-      <section aria-labelledby="hero-title" className="mt-10 grid items-center gap-10 md:grid-cols-[1.15fr_0.85fr] lg:mt-16">
+      <section aria-labelledby="hero-title" className="mt-10 grid gap-10 md:grid-cols-2 lg:gap-14 lg:mt-16">
         <div className="min-w-0 space-y-6">
           <p className="type-eyebrow text-primary">Bill splitting for groups</p>
           <h1 id="hero-title" className="text-[clamp(2.25rem,6vw,4rem)] font-black leading-[1.05] tracking-tight">
@@ -72,13 +69,19 @@ export function Landing({ onLogin }: { onLogin: () => void }) {
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">As a guest, your splits stay on this device. Sign up to keep history and share bills.</p>
-          <GetTheApp />
+          <DemoInput demo={demo} />
         </div>
 
-        <div className="hidden justify-center md:flex">
-          <PhoneShot {...SCREENS[0]} priority className="w-[min(100%,300px)]" />
+        {/* The app's real receipt ticket, driven by the demo on the left */}
+        <div className="min-w-0 md:sticky md:top-6 md:self-start">
+          <DemoTicket demo={demo} />
         </div>
       </section>
+
+      {/* Get the app: install button, Add to Home Screen steps or a QR code, depending on the device */}
+      <div className="mt-16">
+        <GetTheApp />
+      </div>
 
       {/* How it works: three numbered steps */}
       <section aria-labelledby="how-title" className="mt-20">
@@ -92,19 +95,6 @@ export function Landing({ onLogin }: { onLogin: () => void }) {
             </li>
           ))}
         </ol>
-      </section>
-
-      {/* Real screenshots: a swipe row on phones, side by side from tablet up */}
-      <section aria-labelledby="screens-title" className="mt-20">
-        <SectionHeading id="screens-title" eyebrow="The app" title="What it looks like" />
-        <ul className="-mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:items-start sm:overflow-visible sm:px-0">
-          {SCREENS.map((s) => (
-            <li key={s.src} className="w-[70%] shrink-0 snap-center sm:w-auto">
-              <PhoneShot {...s} />
-              <p className="mt-3 text-center text-sm font-medium text-muted-foreground">{s.label}</p>
-            </li>
-          ))}
-        </ul>
       </section>
 
       {/* Features */}
@@ -167,13 +157,6 @@ function SectionHeading({ id, eyebrow, title }: { id: string; eyebrow: string; t
   );
 }
 
-function PhoneShot({ src, w, h, alt, priority, className = "" }: { src: string; w: number; h: number; alt: string; priority?: boolean; className?: string }) {
-  return (
-    <div className={`overflow-hidden rounded-[2rem] border border-white/10 bg-black p-1.5 shadow-[0_24px_60px_-20px_rgb(255_107_87/0.35)] ${className}`}>
-      <Image src={src} width={w} height={h} alt={alt} priority={priority} sizes="(min-width: 640px) 300px, 70vw" className="h-auto w-full rounded-[1.6rem]" />
-    </div>
-  );
-}
 
 // lucide dropped brand icons, so the GitHub mark is inline.
 function GitHubMark() {
