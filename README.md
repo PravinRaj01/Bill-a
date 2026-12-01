@@ -25,6 +25,7 @@
 | **Data** | Neon Postgres over HTTP with Drizzle, Auth.js v5 |
 | **AI** | None on the server: you bring your own free Groq or Gemini key, and the browser calls the provider directly |
 | **OCR** | tesseract.js (WebAssembly) in your browser, nothing is uploaded |
+| **Licence** | [PolyForm Noncommercial 1.0.0](LICENSE) (source-available, non-commercial use) |
 
 ---
 
@@ -356,7 +357,10 @@ Built on [tesseract.js](https://github.com/naptha/tesseract.js) for OCR, [DiceBe
 
 ## License
 
-There is no `LICENSE` file yet, so all rights are reserved by default until one is added.
+The code is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may read, run, change and share it for personal, learning, research and other non-commercial purposes. Commercial use needs my permission: open an issue to ask.
+
+- The images in `docs/images` (screenshots and illustrations) are not covered by the licence.
+- Third-party packages keep their own licences.
 
 ---
 Built by PravinRaj
