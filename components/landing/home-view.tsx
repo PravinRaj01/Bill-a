@@ -14,16 +14,29 @@ function isInstalledApp() {
   )
 }
 
+// Undo app/page.tsx's pre-paint "hide the landing" style once the landing is what should show.
+function unhideLanding() {
+  document.getElementById("auth-first")?.remove()
+}
+
+function urlWantsAuth() {
+  const params = new URLSearchParams(window.location.search)
+  return params.has("login") || params.has("error") || params.has("callbackUrl")
+}
+
 // What a signed-out visitor sees at /. A browser visit gets the landing page, and "Log in" moves to the
 // sign-in card at /?login=1 (a real history entry, so Back returns to the landing). The installed app keeps
-// its splash and goes straight to the sign-in card. `startOnAuth` comes from the server: Auth.js sends
-// errors and sign-in redirects back to / with ?error= or ?callbackUrl=, and those must land on the card.
-export default function HomeView({ startOnAuth }: { startOnAuth: boolean }) {
-  const [view, setView] = useState<View>(startOnAuth ? "auth" : "landing")
+// its splash and goes straight to the sign-in card. Auth.js sends errors and sign-in redirects back to /
+// with ?error= or ?callbackUrl=, and those land on the card too (app/page.tsx hides the landing until then).
+export default function HomeView() {
+  const [view, setView] = useState<View>("landing")
   const [installed, setInstalled] = useState(false)
 
   useEffect(() => {
-    if (!isInstalledApp()) return
+    if (!isInstalledApp()) {
+      if (urlWantsAuth()) queueMicrotask(() => setView("auth"))
+      return
+    }
     queueMicrotask(() => {
       setInstalled(true)
       setView("splash")
@@ -36,8 +49,9 @@ export default function HomeView({ startOnAuth }: { startOnAuth: boolean }) {
   useEffect(() => {
     const onPop = () => {
       if (isInstalledApp()) return
-      const params = new URLSearchParams(window.location.search)
-      setView(params.has("login") || params.has("error") || params.has("callbackUrl") ? "auth" : "landing")
+      if (urlWantsAuth()) return setView("auth")
+      unhideLanding()
+      setView("landing")
     }
     window.addEventListener("popstate", onPop)
     return () => window.removeEventListener("popstate", onPop)
@@ -51,6 +65,7 @@ export default function HomeView({ startOnAuth }: { startOnAuth: boolean }) {
 
   const showLanding = useCallback(() => {
     window.history.pushState(null, "", "/")
+    unhideLanding()
     setView("landing")
   }, [])
 
