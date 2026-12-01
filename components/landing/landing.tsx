@@ -1,40 +1,27 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Calculator, HandCoins, MessageSquareText, ScanLine, Users, WifiOff } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { FeatureBento } from "@/components/landing/feature-bento";
 import { GetTheApp } from "@/components/landing/get-the-app";
-import { DemoInput, DemoTicket, useLiveDemo } from "@/components/landing/live-demo";
+import { Hero } from "@/components/landing/hero";
+import { useLiveDemo } from "@/components/landing/live-demo";
+import { ScrollStory } from "@/components/landing/scroll-story";
 
 const REPO_URL = "https://github.com/PravinRaj01/Bill-a";
 
-// Same claims as the README's Features table, shortened. Six cards: under Miller's seven.
-const FEATURES = [
-  { icon: Calculator, title: "Exact to the cent", body: "Every share is worked out once, in whole cents, so the bill always adds up to the printed total." },
-  { icon: ScanLine, title: "Scans on your phone", body: "The receipt is read on your device and the photo is never uploaded. After one visit it works with no signal." },
-  { icon: MessageSquareText, title: "Split in plain words", body: "“Riley pays for the drinks, split the rest equally.” The app does the maths, never the AI." },
-  { icon: HandCoins, title: "Settle up", body: "Get the fewest transfers, mark each one paid, set a due date and nudge people on WhatsApp." },
-  { icon: Users, title: "Shared with friends", body: "Link a friend by @username or QR code. They see their share and tap I’ve paid, you confirm it." },
-  { icon: WifiOff, title: "Works offline", body: "Install it like an app. Bills save on the phone first and sync when you are back online." },
-];
-
-const STEPS = [
-  { title: "Add who is splitting", body: "Pick from your pals or type names. No accounts needed for them." },
-  { title: "Scan or enter the amount", body: "Photograph the receipt for its items, or type one total for a quick split." },
-  { title: "Choose how to split", body: "Equal, custom shares, percentages or plain words. Then send everyone their part." },
-];
-
 const STACK = ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Neon Postgres", "Drizzle", "tesseract.js"];
 
-// The page a browser visitor sees at / before signing in: what Bill.a is, how to try it, and how to install
-// it. Signed-in users never see it (lib/auth.config.ts sends them to /dashboard) and neither does the
-// installed app (components/landing/home-view.tsx). `.landing-root` is hidden in standalone mode by CSS
+// The page a browser visitor sees at / before signing in: the app itself, working on sample data, then how
+// to get it. Signed-in users never see it (lib/auth.config.ts sends them to /dashboard) and neither does
+// the installed app (components/landing/home-view.tsx). `.landing-root` is hidden in standalone mode by CSS
 // so the installed app doesn't flash it before hydration.
 export function Landing({ onLogin }: { onLogin: () => void }) {
   const demo = useLiveDemo();
   return (
-    <main className="landing-root mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:pt-10 animate-in fade-in duration-500">
+    <main className="landing-root mx-auto w-full max-w-6xl overflow-x-clip px-4 pb-16 pt-6 sm:px-6 lg:pt-10">
       <nav className="flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2" aria-label="Bill.a home">
           <Image src="/logo.png" alt="" width={36} height={36} priority />
@@ -45,79 +32,22 @@ export function Landing({ onLogin }: { onLogin: () => void }) {
         <Button variant="ghost" onClick={onLogin}>Log in</Button>
       </nav>
 
-      {/* Hero: what it is, the two ways in, and getting the app */}
-      <section aria-labelledby="hero-title" className="mt-10 grid gap-10 md:grid-cols-2 lg:gap-14 lg:mt-16">
-        <div className="min-w-0 space-y-6">
-          <p className="type-eyebrow text-primary">Bill splitting for groups</p>
-          <h1 id="hero-title" className="text-[clamp(2.25rem,6vw,4rem)] font-black leading-[1.05] tracking-tight">
-            Split it exactly.
-            <br />
-            <span className="text-primary">Know who has paid.</span>
-          </h1>
-          <p className="max-w-xl text-[clamp(1rem,2vw,1.15rem)] text-muted-foreground">
-            Scan a receipt or type the amount, split it down to the cent, then keep track of who has paid you back. With DuitNow and WhatsApp built in.
-          </p>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="w-full sm:w-auto">
-              <Link href="/dashboard">
-                Try it now, no sign-up
-                <ArrowRight />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" onClick={onLogin} className="w-full sm:w-auto">
-              Log in or sign up
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground">As a guest, your splits stay on this device. Sign up to keep history and share bills.</p>
-          <DemoInput demo={demo} />
-        </div>
-
-        {/* The app's real receipt ticket, driven by the demo on the left */}
-        <div className="min-w-0 md:sticky md:top-6 md:self-start">
-          <DemoTicket demo={demo} />
-        </div>
-      </section>
+      <Hero demo={demo} onLogin={onLogin} />
+      <ScrollStory />
+      <FeatureBento />
 
       {/* Get the app: install button, Add to Home Screen steps or a QR code, depending on the device */}
-      <div className="mt-16">
+      <div className="mt-24">
         <GetTheApp />
       </div>
 
-      {/* How it works: three numbered steps */}
-      <section aria-labelledby="how-title" className="mt-20">
-        <SectionHeading id="how-title" eyebrow="How it works" title="Three steps to a fair split" />
-        <ol className="mt-6 grid gap-4 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="glass rounded-3xl p-5 ring-1 ring-white/5">
-              <span className="grid size-9 place-items-center rounded-full bg-primary text-sm font-black text-primary-foreground">{i + 1}</span>
-              <h3 className="type-card-title mt-4">{s.title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{s.body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Features */}
-      <section aria-labelledby="features-title" className="mt-20">
-        <SectionHeading id="features-title" eyebrow="What it does" title="Built for real dinners, not spreadsheets" />
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(({ icon: Icon, title, body }) => (
-            <li key={title} className="glass rounded-3xl p-5 ring-1 ring-white/5">
-              <span className="grid size-10 place-items-center rounded-2xl bg-primary/15 text-primary">
-                <Icon className="size-5" />
-              </span>
-              <h3 className="type-card-title mt-4">{title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{body}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       {/* How it's built */}
-      <section aria-labelledby="built-title" className="glass mt-20 rounded-3xl p-6 ring-1 ring-white/5 sm:p-8">
-        <SectionHeading id="built-title" eyebrow="Under the hood" title="How it's built" />
+      <section aria-labelledby="built-title" className="glass mt-6 rounded-3xl p-6 ring-1 ring-white/5 sm:p-8">
+        <p className="type-eyebrow text-primary">Under the hood</p>
+        <h2 id="built-title" className="mt-1 text-[clamp(1.5rem,3.5vw,2.25rem)] font-black tracking-tight">How it&apos;s built</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          A Next.js app with the receipt scanning and the maths on your device, and Postgres for history and shared bills. The code is public.
+          A Next.js app with the receipt scanning and the maths on your device, and Postgres for history and shared bills. Everything on this
+          page runs the app&apos;s own code. The code is public.
         </p>
         <ul className="mt-5 flex flex-wrap gap-2">
           {STACK.map((t) => (
@@ -135,7 +65,8 @@ export function Landing({ onLogin }: { onLogin: () => void }) {
         </div>
       </section>
 
-      <footer className="mt-16 flex flex-col items-center gap-4 text-center">
+      <footer className="mt-20 flex flex-col items-center gap-4 text-center">
+        <h2 className="text-[clamp(1.5rem,3.5vw,2.25rem)] font-black tracking-tight">Next dinner&apos;s on Bill.a</h2>
         <Button asChild size="lg" className="w-full sm:w-auto">
           <Link href="/dashboard">
             Start a split
@@ -147,16 +78,6 @@ export function Landing({ onLogin }: { onLogin: () => void }) {
     </main>
   );
 }
-
-function SectionHeading({ id, eyebrow, title }: { id: string; eyebrow: string; title: string }) {
-  return (
-    <div>
-      <p className="type-eyebrow text-primary">{eyebrow}</p>
-      <h2 id={id} className="mt-1 text-[clamp(1.5rem,3.5vw,2.25rem)] font-black tracking-tight">{title}</h2>
-    </div>
-  );
-}
-
 
 // lucide dropped brand icons, so the GitHub mark is inline.
 function GitHubMark() {
