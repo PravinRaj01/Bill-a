@@ -345,3 +345,22 @@
 @media (display-mode: standalone) {
   .landing-root { display: none; }
 }
+
+/* The landing page's receipt tile: a scan line sweeping down the paper, over and over (held still under reduced motion). */
+.scan-sweep {
+  top: -1.5rem;
+  animation: scan-sweep 2.6s ease-in-out infinite;
+}
+@keyframes scan-sweep {
+  0% { top: -1.5rem; }
+  70%, 100% { top: 100%; }
+}
+/* The story's items screen: one sweep when it comes into view. */
+.scan-once {
+  top: 100%;
+  animation: scan-sweep 1.1s ease-in-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-sweep { animation: none; top: 40%; }
+  .scan-once { display: none; }
+}
