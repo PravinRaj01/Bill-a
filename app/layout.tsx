@@ -10,8 +10,23 @@ const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://bill-a.vercel.app"),
   title: "Bill.a - The Splitter",
-  description: "AI-Powered Bill Splitter",
+  description: "Split a bill exactly, down to the cent, then keep track of who has paid you back. Scan a receipt or type the amount. Free, installable, works offline.",
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Bill.a",
+    title: "Bill.a - Split it. Settle it.",
+    description: "Split a bill exactly, down to the cent, then keep track of who has paid you back. Scan a receipt or type the amount. Free, installable, works offline.",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Bill.a: Split it. Settle it. Know exactly who has paid you back." }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Bill.a - Split it. Settle it.",
+    description: "Split a bill exactly, down to the cent, then keep track of who has paid you back. Scan a receipt or type the amount. Free, installable, works offline.",
+    images: ["/og.jpg"],
+  },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
